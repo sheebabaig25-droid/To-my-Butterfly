@@ -697,27 +697,7 @@
         if (sealBtn) sealBtn.addEventListener('click', () => setEnvelope(!envelopeOpen));
         if (toggleBtn) toggleBtn.addEventListener('click', () => setEnvelope(!envelopeOpen));
         if (toggleSealBtn) toggleSealBtn.addEventListener('click', () => { sealVisible = !sealVisible; updateSealVisibility(); });
-        if (searchEl) searchEl.addEventListener('input', renderHundredLines);
-
-        const bulkInput = document.getElementById('bulk-files');
-        if (bulkInput) {
-          bulkInput.addEventListener('change', () => {
-            const files = Array.from(bulkInput.files || []);
-            if (!files.length) return;
-            const unmatched = [];
-            files.forEach((f) => {
-              const hit = state.memories.find((m) => m.file.toLowerCase() === f.name.toLowerCase() && !localImages.has(m.id));
-              if (hit) attachMemoryPreview(hit.id, f);
-              else unmatched.push(f);
-            });
-            for (const m of state.memories) {
-              if (!localImages.has(m.id) && unmatched.length) attachMemoryPreview(m.id, unmatched.shift());
-            }
-            bulkInput.value = '';
-          });
-        }
-
-        const scrapForm = document.getElementById('scrapbook-form');
+        if (searchEl) searchEl.addEventListener('input', renderHundredLines)const scrapForm = document.getElementById('scrapbook-form');
         if (scrapForm) {
           scrapForm.addEventListener('submit', (e) => {
             e.preventDefault();
