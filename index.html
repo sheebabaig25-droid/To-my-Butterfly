@@ -58,7 +58,15 @@
     .envelope-scene.is-open .wax-seal-btn { transform: translateX(-50%) translateY(-16px) scale(0.82); opacity: 0; pointer-events: none; z-index: 1; }
     .envelope-inscription { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.5rem; color: #5E2B36; letter-spacing: 0.04em; }
   </style>
-</head>
+  <style>
+  input[type="file"],
+  button[id*="upload"],
+  .upload-btn,
+  .select-screenshots-btn {
+    display: none !important;
+  }
+  </style>
+  </head>
 <body class="selection:bg-[#F0A868]/30 selection:text-[#2A192D]">
   <div id="viewport-butterflies" class="static-butterflies" aria-hidden="true"></div>
   <svg class="garden-horizon" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
