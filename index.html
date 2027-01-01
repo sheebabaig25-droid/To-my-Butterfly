@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To My Butterfly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --plum-dusk: #2A192D;
+      --rose-dusk: #B65E60;
+      --apricot: #F0A868;
+      --amber: #E4B055;
+      --sage: #6E8F7E;
+      --cream: #FFF7EC;
+      --parchment: #F6E6D2;
+      --ink: #2A192D;
+      --ink-muted: #6A4E5A;
+      --line: rgba(182, 94, 96, 0.28);
+    }
+    html { scroll-behavior: smooth; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: var(--ink); background-color: var(--plum-dusk); }
+    body { min-height: 100vh; overflow-x: hidden; background: radial-gradient(circle at 50% 12%, rgba(240, 168, 104, 0.42) 0%, transparent 46%), radial-gradient(circle at 15% 32%, rgba(182, 94, 96, 0.34) 0%, transparent 52%), radial-gradient(circle at 86% 24%, rgba(228, 176, 85, 0.26) 0%, transparent 48%), linear-gradient(180deg, #321C36 0%, #582D44 35%, #9B4E56 66%, #D6855B 88%, #F0B676 100%); }
+    .font-serif-title { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; }
+    .static-butterflies { position: fixed; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+    .butterfly-pin { position: absolute; filter: drop-shadow(0 4px 10px rgba(42, 25, 45, 0.2)); }
+    .garden-horizon { position: fixed; left: 0; right: 0; bottom: 0; height: 104px; pointer-events: none; z-index: 2; opacity: 0.72; }
+    .spine-crease { position: fixed; top: 0; bottom: 0; left: 0; width: 24px; z-index: 32; pointer-events: none; background: linear-gradient(90deg, rgba(42, 25, 45, 0.26), rgba(42, 25, 45, 0.04) 65%, transparent); }
+    .book-cover { position: fixed; inset: 0; z-index: 45; transform-origin: left center; transform-style: preserve-3d; backface-visibility: hidden; transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease; background: radial-gradient(circle at 50% 24%, rgba(240, 168, 104, 0.26), transparent 58%), linear-gradient(150deg, #FFF8EE 0%, #F4E1C8 58%, #E4C39C 100%); box-shadow: 26px 0 64px rgba(24, 12, 26, 0.45); }
+    .book-cover.is-open { transform: rotateY(-132deg); opacity: 0; pointer-events: none; }
+    .book-stage { perspective: 2200px; position: relative; z-index: 12; }
+    .page-sheet { position: relative; background: rgba(255, 248, 238, 0.95); border: 1px solid var(--line); box-shadow: 0 22px 54px rgba(26, 13, 28, 0.3), inset 14px 0 22px -16px rgba(42, 25, 45, 0.22); transform-origin: left center; backface-visibility: hidden; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease; }
+    .page-sheet.turn-next { transform: rotateY(-16deg) translateX(-10px); opacity: 0.35; }
+    .page-sheet.turn-prev { transform: rotateY(16deg) translateX(10px); opacity: 0.35; }
+    .garden-card { position: relative; background: rgba(255, 253, 249, 0.9); border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(42, 25, 45, 0.08); }
+    .btn-sunset { border: 1px solid rgba(182, 94, 96, 0.42); background: linear-gradient(135deg, rgba(240, 168, 104, 0.24), rgba(182, 94, 96, 0.2)); color: var(--ink); transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
+    .btn-sunset:hover:not(:disabled) { background: linear-gradient(135deg, rgba(240, 168, 104, 0.38), rgba(182, 94, 96, 0.32)); border-color: rgba(182, 94, 96, 0.72); transform: translateY(-1px); }
+    .btn-sunset:disabled { opacity: 0.45; cursor: not-allowed; }
+    .nav-pill.is-active { background: linear-gradient(135deg, #9F4B54, #CE7B55); color: #FFF7EC; border-color: transparent; }
+    .envelope-scene { max-width: 44rem; margin: 0 auto; perspective: 1400px; position: relative; }
+    .envelope-shell { position: relative; border-radius: 1.25rem; background: linear-gradient(160deg, #F3DCBE 0%, #E4BE94 58%, #D5A87B 100%); border: 1px solid rgba(145, 76, 66, 0.42); box-shadow: 0 22px 48px rgba(42, 25, 45, 0.24); overflow: visible; padding-top: 138px; }
+    .envelope-back-lining { position: absolute; top: 0; left: 0; right: 0; height: 170px; border-radius: 1.25rem 1.25rem 0 0; background: linear-gradient(180deg, #6E3342 0%, #8E464F 100%); border-bottom: 1px solid rgba(255, 236, 206, 0.35); z-index: 2; }
+    .letter-card-drawer { position: relative; z-index: 20; margin: 0 14px; max-height: 92px; overflow: hidden; transform: translateY(-68px); border-radius: 1rem 1rem 0.75rem 0.75rem; background: repeating-linear-gradient(to bottom, transparent 0px, transparent 35px, rgba(182, 94, 96, 0.14) 36px), linear-gradient(180deg, #FFFDF9 0%, #FAF0E2 100%); border: 1px solid rgba(182, 94, 96, 0.34); box-shadow: 0 10px 30px rgba(42, 25, 45, 0.22); transition: max-height 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.8s ease; }
+    .envelope-scene.is-open .letter-card-drawer { max-height: 2200px; overflow: visible; transform: translateY(-128px); margin-bottom: -88px; }
+    .envelope-pocket { position: relative; z-index: 16; height: 220px; margin-top: -118px; border-radius: 0 0 1.25rem 1.25rem; background: linear-gradient(180deg, #E8C79F 0%, #D9AE81 100%); border-top: 1px solid rgba(255, 245, 230, 0.65); overflow: hidden; box-shadow: inset 0 10px 20px rgba(42, 25, 45, 0.12); }
+    .envelope-fold-left { position: absolute; inset: 0; clip-path: polygon(0 0, 52% 54%, 0 100%); background: linear-gradient(135deg, #F4DEC0 0%, #E2B88C 100%); border-right: 1px solid rgba(145, 76, 66, 0.22); }
+    .envelope-fold-right { position: absolute; inset: 0; clip-path: polygon(100% 0, 48% 54%, 100% 100%); background: linear-gradient(225deg, #ECCEA7 0%, #D8AC7E 100%); border-left: 1px solid rgba(145, 76, 66, 0.22); }
+    .envelope-fold-bottom { position: absolute; inset: 0; clip-path: polygon(0 100%, 50% 42%, 100% 100%); background: linear-gradient(180deg, #E8C59B 0%, #D2A374 100%); box-shadow: inset 0 6px 14px rgba(42, 25, 45, 0.14); }
+    .envelope-top-flap { position: absolute; top: 0; left: 0; right: 0; height: 168px; z-index: 24; transform-origin: top center; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
+    .envelope-top-flap-shape { width: 100%; height: 100%; clip-path: polygon(0 0, 100% 0, 50% 94%); background: linear-gradient(180deg, #F6E2C7 0%, #E4B98C 100%); border-bottom: 1px solid rgba(145, 76, 66, 0.35); filter: drop-shadow(0 6px 10px rgba(42, 25, 45, 0.16)); }
+    .envelope-scene.is-open .envelope-top-flap { transform: rotateX(-168deg); z-index: 3; }
+    .airmail-strip { height: 7px; border-radius: 999px; background: repeating-linear-gradient(-45deg, #A94B53 0px, #A94B53 12px, #FFF6E8 12px, #FFF6E8 20px, #5E8272 20px, #5E8272 32px, #FFF6E8 32px, #FFF6E8 40px); }
+    .postage-stamp { width: 78px; height: 92px; background: #FFF8EE; border: 2px dashed rgba(159, 75, 84, 0.55); box-shadow: 0 3px 8px rgba(42, 25, 45, 0.12); }
+    .postmark-ring { width: 78px; height: 78px; border-radius: 9999px; border: 1.5px dashed rgba(94, 52, 62, 0.45); transform: rotate(-14deg); }
+    .wax-seal-btn { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 28; width: 78px; height: 74px; border: 0; background: transparent; color: #FFF7EC; filter: drop-shadow(0 8px 16px rgba(102, 34, 44, 0.42)); transition: transform 0.4s ease, opacity 0.4s ease; cursor: pointer; }
+    .envelope-scene.is-open .wax-seal-btn { transform: translateX(-50%) translateY(-16px) scale(0.82); opacity: 0; pointer-events: none; z-index: 1; }
+    .envelope-inscription { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.5rem; color: #5E2B36; letter-spacing: 0.04em; }
+  </style>
+</head>
+<body class="selection:bg-[#F0A868]/30 selection:text-[#2A192D]">
+  <div id="viewport-butterflies" class="static-butterflies" aria-hidden="true"></div>
+  <svg class="garden-horizon" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#261529" d="M0,120 L0,86 Q35,52 60,94 Q88,42 120,92 Q155,62 184,98 Q218,38 252,96 Q290,56 322,102 Q360,46 396,95 Q438,68 475,100 Q514,34 552,94 Q594,58 632,100 Q678,44 718,96 Q764,60 806,101 Q848,36 890,94 Q932,58 972,102 Q1018,42 1058,97 Q1102,64 1144,100 Q1190,38 1234,95 Q1282,58 1326,101 Q1378,48 1440,92 L1440,120 Z" />
+    <path fill="#3A1E38" opacity="0.72" d="M0,120 L0,98 Q70,74 135,104 Q210,72 285,106 Q370,76 450,104 Q545,68 635,105 Q730,78 825,106 Q925,70 1020,105 Q1125,76 1225,106 Q1335,72 1440,102 L1440,120 Z" />
+  </svg>
+  <div class="spine-crease" aria-hidden="true"></div>
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full garden-card text-xs sm:text-sm text-[#2A192D]" role="status" aria-live="polite"></div>
+
+  <!-- Hinged Cover with OPEN button -->
+  <section id="cover-overlay" class="book-cover flex flex-col items-center justify-center px-6 py-16 text-center">
+    <div id="cover-butterflies" class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-xl w-full flex flex-col items-center gap-6">
+      <svg class="w-24 h-16" viewBox="0 0 96 72" fill="none" aria-hidden="true">
+        <path d="M48 18 C34 2, 8 7, 11 30 C13 42, 29 44, 48 40" fill="#F0A868" fill-opacity="0.78" stroke="#9F4B54" stroke-width="1.8" />
+        <path d="M48 18 C62 2, 88 7, 85 30 C83 42, 67 44, 48 40" fill="#C79CE6" fill-opacity="0.74" stroke="#5B386E" stroke-width="1.8" />
+        <path d="M48 40 C30 42, 19 55, 25 66 C31 72, 43 64, 48 50" fill="#E4B055" fill-opacity="0.78" stroke="#9A6128" stroke-width="1.6" />
+        <path d="M48 40 C66 42, 77 55, 71 66 C65 72, 53 64, 48 50" fill="#6E8F7E" fill-opacity="0.74" stroke="#3F5E4F" stroke-width="1.6" />
+        <path d="M48 15 L48 63" stroke="#2A192D" stroke-width="2" stroke-linecap="round" />
+        <path d="M48 17 C43 8, 37 6, 33 7" stroke="#2A192D" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M48 17 C53 8, 59 6, 63 7" stroke="#2A192D" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+      <h1 class="font-serif-title text-5xl sm:text-7xl font-normal tracking-tight text-[#2A192D] leading-none">To My Butterfly</h1>
+      <p class="font-serif-title italic text-xl sm:text-2xl text-[#6A4E5A] max-w-md">My Solace. Warmth of my heart, my reverie.</p>
+      <div class="pt-3">
+        <button id="open-book-btn" type="button" class="btn-sunset rounded-full px-8 py-3.5 text-xs sm:text-sm tracking-[0.22em] uppercase inline-flex items-center gap-3 cursor-pointer">
+          <span>Open</span><span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="book-stage max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-28">
+    <header class="mb-6 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="close-cover-btn" type="button" class="btn-sunset rounded-full px-3.5 py-1.5 text-xs cursor-pointer">Cover</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="page-counter" class="text-xs text-[#FFF7EC] font-medium px-2">Page 1 of 8</span>
+          <button id="scroll-toggle-btn" type="button" class="btn-sunset rounded-full px-3.5 py-1.5 text-xs cursor-pointer">Scroll Mode: Off</button>
+        </div>
+      </div>
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1" aria-label="Chapters">
+        <button type="button" data-page="0" class="nav-pill btn-sunset rounded-full px-3 py-1 text-xs whitespace-nowrap cursor-pointer">Title</button>
+        <button type="button" data-page="1" class="nav-pill btn-sunset rounded-full px-3 py-1 text-xs whitespace-nowrap cursor-pointer">Ch. 1</button>
+        <button type="button" data-page="2" class="nav-pill btn-sunset rounded-full px-3 py-1 text-xs whitespace-nowrap cursor-pointer">Ch. 2</button>
+        <button type="button" data-page="3" class="nav-pill btn-sunset rounded-full px-3 py-1 text-xs whitespace-nowrap cursor-pointer">Ch. 3</button>
+        <button type="button" data-page="4" class="nav-pill btn-sunset rounded-full px-3 py-1 text-xs whitespace-nowrap cursor-pointer">Ch. 4</button>
+        <button type="button" data-page="5" class="nav-pill btn-sunset rounded-full px-3 py-1 text-xs whitespace-nowrap cursor-pointer">Ch. 5</button>
+        <button type="button" data-page="6" class="nav-pill btn-sunset rounded-full px-3 py-1 text-xs whitespace-nowrap cursor-pointer">Ch. 6</button>
+        <button type="button" data-page="7" class="nav-pill btn-sunset rounded-full px-3 py-1 text-xs whitespace-nowrap cursor-pointer">Envelope</button>
+      </nav>
+    </header>
+
+    <main class="space-y-10">
+      <section data-page-index="0" class="story-page page-sheet rounded-3xl p-6 sm:p-12 space-y-8">
+        <div class="page-butterflies" aria-hidden="true"></div>
+        <div class="text-center space-y-4">
+          <p class="text-xs tracking-[0.24em] uppercase text-[#9F4B54]">5 January</p>
+          <h2 class="font-serif-title text-4xl sm:text-6xl text-[#2A192D]">To My Butterfly</h2>
+          <p class="font-serif-title italic text-xl sm:text-2xl text-[#6A4E5A] max-w-lg mx-auto">My Solace. Warmth of my heart, my reverie.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto pt-2">
+            <div class="garden-card rounded-2xl p-4 sm:p-5 flex flex-col items-center"><span id="days-val" class="font-serif-title text-3xl sm:text-4xl text-[#9F4B54] tabular-nums">0</span><span class="text-[11px] tracking-[0.2em] uppercase text-[#6A4E5A] mt-1">Days</span></div>
+            <div class="garden-card rounded-2xl p-4 sm:p-5 flex flex-col items-center"><span id="hours-val" class="font-serif-title text-3xl sm:text-4xl text-[#9F4B54] tabular-nums">00</span><span class="text-[11px] tracking-[0.2em] uppercase text-[#6A4E5A] mt-1">Hours</span></div>
+            <div class="garden-card rounded-2xl p-4 sm:p-5 flex flex-col items-center"><span id="minutes-val" class="font-serif-title text-3xl sm:text-4xl text-[#9F4B54] tabular-nums">00</span><span class="text-[11px] tracking-[0.2em] uppercase text-[#6A4E5A] mt-1">Minutes</span></div>
+            <div class="garden-card rounded-2xl p-4 sm:p-5 flex flex-col items-center"><span id="seconds-val" class="font-serif-title text-3xl sm:text-4xl text-[#9F4B54] tabular-nums">00</span><span class="text-[11px] tracking-[0.2em] uppercase text-[#6A4E5A] mt-1">Seconds</span></div>
+          </div>
+        </div>
+        <div class="border-t border-[#B65E60]/25 pt-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-serif-title text-2xl sm:text-3xl text-[#2A192D]">Reflections</h3>
+          </div>
+          <div id="reflections-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <section data-page-index="1" class="story-page page-sheet rounded-3xl p-6 sm:p-10 space-y-6">
+        <div class="page-butterflies" aria-hidden="true"></div>
+        <div class="border-b border-[#B65E60]/25 pb-4">
+          <p class="text-xs tracking-[0.22em] uppercase text-[#9F4B54]">Chapter I</p>
+          <h3 class="font-serif-title text-3xl sm:text-5xl text-[#2A192D]">Where the Sun Rests</h3>
+        </div>
+        <div id="ch1-entries" class="space-y-3"></div>
+      </section>
+
+      <section data-page-index="2" class="story-page page-sheet rounded-3xl p-6 sm:p-10 space-y-6">
+        <div class="page-butterflies" aria-hidden="true"></div>
+        <div class="border-b border-[#B65E60]/25 pb-4">
+          <p class="text-xs tracking-[0.22em] uppercase text-[#9F4B54]">Chapter II</p>
+          <h3 class="font-serif-title text-3xl sm:text-5xl text-[#2A192D]">Between Two Heartbeats</h3>
+        </div>
+        <div id="ch2-entries" class="space-y-3"></div>
+      </section>
+
+      <section data-page-index="3" class="story-page page-sheet rounded-3xl p-6 sm:p-10 space-y-6">
+        <div class="page-butterflies" aria-hidden="true"></div>
+        <div class="border-b border-[#B65E60]/25 pb-4">
+          <p class="text-xs tracking-[0.22em] uppercase text-[#9F4B54]">Chapter III</p>
+          <h3 class="font-serif-title text-3xl sm:text-5xl text-[#2A192D]">Notes We Kept Hummed</h3>
+        </div>
+        <div id="songs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <section data-page-index="4" class="story-page page-sheet rounded-3xl p-6 sm:p-10 space-y-6">
+        <div class="page-butterflies" aria-hidden="true"></div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#B65E60]/25 pb-4">
+          <div>
+            <p class="text-xs tracking-[0.22em] uppercase text-[#9F4B54]">Chapter IV</p>
+            <h3 class="font-serif-title text-3xl sm:text-5xl text-[#2A192D]">Pages That Remember</h3>
+          </div>
+          <div>
+            <label for="bulk-files" class="btn-sunset rounded-full px-4 py-2 text-xs inline-flex items-center gap-2 cursor-pointer"><span>Select Screenshots</span></label>
+            <input id="bulk-files" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+        </div>
+        <div id="memories-grid" class="space-y-5"></div>
+        <div class="garden-card rounded-2xl p-6 text-center border-[#B65E60]/45 space-y-2">
+          <p class="text-xs tracking-[0.22em] uppercase text-[#9F4B54]">For Chapter V</p>
+          <p class="font-serif-title italic text-xl sm:text-3xl text-[#2A192D]">it's not you who loose their mind</p>
+        </div>
+      </section>
+
+      <section data-page-index="5" class="story-page page-sheet rounded-3xl p-6 sm:p-10 space-y-6">
+        <div class="page-butterflies" aria-hidden="true"></div>
+        <div class="border-b border-[#B65E60]/25 pb-4">
+          <p class="text-xs tracking-[0.22em] uppercase text-[#9F4B54]">Chapter V</p>
+          <h3 class="font-serif-title text-3xl sm:text-5xl text-[#2A192D]">Sunlit Keepsakes</h3>
+        </div>
+        <form id="scrapbook-form" class="garden-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_11rem] gap-2.5">
+            <input id="scrapbook-photo-input" type="file" accept="image/*" class="rounded-xl bg-white/85 border border-[#B65E60]/30 px-3.5 py-2 text-sm text-[#2A192D]" required />
+            <input id="scrapbook-date" type="text" placeholder="Date (optional)" class="rounded-xl bg-white/85 border border-[#B65E60]/30 px-3.5 py-2 text-sm text-[#2A192D] focus:outline-none focus:border-[#9F4B54]" />
+          </div>
+          <input id="scrapbook-caption" type="text" placeholder="Custom caption for this photo..." class="w-full rounded-xl bg-white/85 border border-[#B65E60]/30 px-3.5 py-2.5 text-sm text-[#2A192D] focus:outline-none focus:border-[#9F4B54]" required />
+          <div class="flex justify-end"><button type="submit" class="btn-sunset rounded-full px-5 py-2 text-xs uppercase tracking-wider cursor-pointer">Add Frame</button></div>
+        </form>
+        <div id="scrapbook-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section data-page-index="6" class="story-page page-sheet rounded-3xl p-6 sm:p-10 space-y-6">
+        <div class="page-butterflies" aria-hidden="true"></div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#B65E60]/25 pb-4">
+          <div>
+            <p class="text-xs tracking-[0.22em] uppercase text-[#9F4B54]">Chapter VI</p>
+            <h3 class="font-serif-title text-3xl sm:text-5xl text-[#2A192D]">A Hundred Quiet Lines</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="lines-search" type="search" placeholder="Search lines (001–100 or text)..." class="rounded-full bg-white/85 border border-[#B65E60]/35 px-4 py-1.5 text-xs text-[#2A192D] focus:outline-none focus:border-[#9F4B54]" />
+          </div>
+        </div>
+        <div id="hundred-lines-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <section data-page-index="7" class="story-page page-sheet rounded-3xl p-6 sm:p-10 space-y-8">
+        <div class="page-butterflies" aria-hidden="true"></div>
+        <div class="border-b border-[#B65E60]/25 pb-4 text-center space-y-1">
+          <p class="text-xs tracking-[0.22em] uppercase text-[#9F4B54]">Final Keepsake</p>
+          <h3 class="font-serif-title text-3xl sm:text-5xl text-[#2A192D]">For Your Birthday</h3>
+        </div>
+        <div id="envelope-scene" class="envelope-scene">
+          <div class="envelope-shell">
+            <div class="envelope-back-lining" aria-hidden="true"></div>
+            <div id="envelope-top-flap" role="button" tabindex="0" aria-expanded="false" aria-label="Open or close envelope" class="envelope-top-flap">
+              <div class="envelope-top-flap-shape flex items-start justify-center pt-5"><span class="envelope-inscription">I am yours</span></div>
+            </div>
+            <button id="wax-seal-btn" type="button" aria-label="Unseal love envelope" class="wax-seal-btn flex items-center justify-center">
+              <svg class="w-full h-full" viewBox="0 0 84 78" aria-hidden="true">
+                <defs><radialGradient id="heartWaxGrad" cx="35%" cy="28%" r="72%"><stop offset="0%" stop-color="#E67D70" /><stop offset="65%" stop-color="#A83846" /><stop offset="100%" stop-color="#6F1F2B" /></radialGradient></defs>
+                <path d="M42 71 C38 68, 8 47, 8 25 C8 13, 18 6, 28 6 C35 6, 40 10, 42 15 C44 10, 49 6, 56 6 C66 6, 76 13, 76 25 C76 47, 46 68, 42 71 Z" fill="url(#heartWaxGrad)" stroke="rgba(255, 240, 218, 0.72)" stroke-width="2" />
+                <text x="42" y="39" text-anchor="middle" fill="#FFF7EC" font-family="Cormorant Garamond, Georgia, serif" font-size="14" font-weight="600" letter-spacing="1.6">LOVE</text>
+              </svg>
+            </button>
+            <div class="letter-card-drawer">
+              <div class="p-6 sm:p-8 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#B65E60]/25 pb-2.5">
+                  <span class="font-serif-title italic text-xl text-[#2A192D]">Final Birthday Letter</span>
+                </div>
+                <div id="final-letter-notes" class="rounded-xl bg-white/80 border border-[#B65E60]/30 p-4 font-serif-title text-xl sm:text-2xl leading-relaxed text-[#2A192D] whitespace-pre-wrap"></div>
+              </div>
+            </div>
+            <div class="envelope-pocket">
+              <div class="envelope-fold-left" aria-hidden="true"></div>
+              <div class="envelope-fold-right" aria-hidden="true"></div>
+              <div class="envelope-fold-bottom" aria-hidden="true"></div>
+              <div class="relative z-20 h-full p-4 sm:p-6 flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-0.5"><p class="text-[10px] tracking-[0.22em] uppercase text-[#6A4E5A]">To My Butterfly</p><p class="envelope-inscription">I am yours</p></div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <div class="postmark-ring hidden sm:flex flex-col items-center justify-center text-[9px] tracking-[0.16em] uppercase text-[#5E343E]"><span>5 JAN</span><span>GARDEN</span></div>
+                    <div class="postage-stamp rounded-md p-1.5 flex flex-col items-center justify-center text-center">
+                      <span class="text-[9px] tracking-[0.18em] uppercase text-[#9F4B54]">Dusk</span>
+                      <svg class="w-5 h-5 text-[#9F4B54] my-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>
+                      <span class="text-[9px] text-[#6A4E5A]">Post</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="airmail-strip" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p id="envelope-status" class="text-xs text-[#6A4E5A]">Tap the wax seal or flap to open the envelope and slide out the letter.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="toggle-seal-btn" type="button" class="btn-sunset rounded-full px-4 py-2 text-xs uppercase tracking-wider cursor-pointer">Seal: Kept</button>
+              <button id="toggle-envelope-btn" type="button" class="btn-sunset rounded-full px-5 py-2 text-xs uppercase tracking-wider cursor-pointer">Open Envelope</button>
+            </div>
+          </div>
+        </div>
+        <footer class="garden-card rounded-2xl p-5 text-center">
+          <p class="text-xs text-[#6A4E5A]">To My Butterfly</p>
+        </footer>
+      </section>
+    </main>
+
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 garden-card rounded-full px-3 py-2 flex items-center gap-3">
+      <button id="prev-page-btn" type="button" class="btn-sunset rounded-full px-4 py-1.5 text-xs cursor-pointer">← Prev</button>
+      <span id="bottom-counter" class="text-xs text-[#2A192D] font-medium px-1">1 / 8</span>
+      <button id="next-page-btn" type="button" class="btn-sunset rounded-full px-4 py-1.5 text-xs cursor-pointer">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const DEFAULT_PLAYLIST = [{"num": "1", "title": "Delicate", "artist": "Taylor Swift"}, {"num": "2", "title": "Die For You (Remix)", "artist": "The Weeknd & Ariana Grande"}, {"num": "3", "title": "DIE FOR ME", "artist": "Chase Atlantic"}, {"num": "4", "title": "R U Mine?", "artist": "Arctic Monkeys"}, {"num": "5", "title": "Reflections", "artist": "The Neighbourhood"}, {"num": "6", "title": "Timeless", "artist": "Taylor Swift"}, {"num": "7", "title": "gold rush", "artist": "Taylor Swift"}, {"num": "8", "title": "Eleven Eleven", "artist": "Conan Gray"}, {"num": "9", "title": "Until I Found You", "artist": "Stephen Sanchez"}, {"num": "10", "title": "Lover", "artist": "Taylor Swift"}, {"num": "11", "title": "Cinnamon Girl", "artist": "Lana Del Rey"}, {"num": "12", "title": "Mirrors", "artist": "Justin Timberlake"}, {"num": "13", "title": "Daylight", "artist": "Taylor Swift"}, {"num": "14", "title": "Ours", "artist": "Taylor Swift"}, {"num": "15", "title": "So High School", "artist": "Taylor Swift"}, {"num": "16", "title": "I Can See You (Taylor's Version) (From the Vault)", "artist": "Taylor Swift"}, {"num": "17", "title": "Wi$h Li$t", "artist": "Taylor Swift"}, {"num": "18", "title": "Is There Someone Else?", "artist": "The Weeknd"}, {"num": "19", "title": "invisible string", "artist": "Taylor Swift"}, {"num": "20", "title": "I Wanna Be Yours", "artist": "Arctic Monkeys"}, {"num": "21", "title": "Butterflies", "artist": "Brent Faiyaz"}, {"num": "22", "title": "U + me", "artist": "Olivia Rodrigo"}];
+      const DEFAULT_MEMORIES = [{"id": "m1", "title": "Memory I", "file": "49271.jpg", "note": "By reading this you should know when I've written this. Love."}, {"id": "m2", "title": "Memory II", "file": "49272.jpg", "note": "I wrote this feeling so many emotions. I just didn't look at the grammer in this"}, {"id": "m3", "title": "Memory II cont.", "file": "49273.jpg", "note": "This is the continuation of the previous pic. Dear butterfly"}, {"id": "m4", "title": "Memory III", "file": "49274.jpg", "note": "And more"}, {"id": "m5", "title": "Memory IV — 30 December 2026", "file": "49332.jpg", "note": "The most recent one..."}, {"id": "m6", "title": "Memory IV — 30 December 2026", "file": "49333.jpg", "note": "And the precious one."}];
+
+      function createDefaultState() {
+        return {
+          reflections: [{"text": "For my dearest, A day dedicated to the existence I adore", "date": ""}],
+          ch1: [{"title": "Knock knock", "date": "", "body": "You came knocking at a time when I was going through one of the hardest phases of my life. I didn't know what to expect from a simple \"knock knock\", nor did I know that it would eventually bring me a heart I would adore so dearly.\n\nYou came into a part of my life that wasn't particularly kind to me, and somehow, you made it so much nicer. I never knew that someone could become this precious to me, or that I would one day have so many things to say about the person who simply started with a knock."}],
+          ch2: [{"title": "Uss", "date": "", "body": "We were so similar in so many ways. We would start discussing something and somehow end up relating to each other over the most unexpected things. There was always something familiar in the way we thought, the way we understood certain things and the way our conversations unfolded. It was fascinating to find someone with whom so many thoughts aligned. But what I like even more is that we aren't similar in everything. There are things about you that are entirely different from me, things I get to learn, understand and sometimes simply admire. I wouldn't want us to be identical in every way. I like discovering the parts of you that are different from the parts of me. I like that there's always something more to know about you.\n\nBut beyond all our similarities and differences, there's something I find myself thinking about quite often. Our lives before we knew each other. Everything that happened before that first conversation, before we became familiar with each other's existence, before you became someone I would have so much to say about. I wonder about the people we were, the things we experienced, the conversations we had with others, the places we went and all the moments that seemed to have nothing to do with each other at the time. Because I genuinely believe that every moment of my life, every experience, every person I encountered and every path I happened to take was somehow a part of the journey that would eventually lead me to you.\n\nI believe the same about you. Your life was happening, too. You had your own experiences, your own difficult days, your own happiness, your own stories and an entire world that existed long before I became a part of it. And somehow, all of that led you here. To me. I find that thought incredibly precious. There was an entire lifetime of becoming before we ever knew each other, and I wouldn't change the importance of any of it because it made us the people who could meet, understand and eventually mean so much to each other.\n\nI don't know how to explain how much your existence means to me without making it sound like I'm exaggerating. You have become such a precious part of my life that sometimes I find myself thinking about you in the most unrelated moments. You're among my first thoughts, someone I naturally want to tell things to, someone whose presence makes a difference to my days. And I adore your heart. I adore the way you care, the way you express yourself and the way you make someone feel valued through the things you do. There are so many things about you that I could keep talking about, and somehow, every time I think I've said enough, I find another reason to adore you.\n\nI know I'm not always the most expressive person when it comes to affection, and I don't always know how to put everything into words. But that doesn't make you any less precious to me. If anything, you have given me so many feelings to put into words that sometimes writing about you feels like an endless task. I want to know more about you, understand more of you and be familiar with all the parts of you that make you who you are. Not just the parts you readily show, but the thoughts, opinions, peculiarities and everything that makes you so distinctly you.\n\nSometimes I think about how much we needed each other without even knowing it. How strange and beautiful it is that two people, living entirely separate lives, could eventually become such an important part of each other's existence. Perhaps we didn't know what we were looking for, or perhaps we weren't even looking for anything. But we found each other. And I genuinely believe that the way our lives unfolded had something to do with bringing us here. I needed you, and I am so grateful that somewhere along the way, our paths met.\n\nIf I could go back and look at every moment that brought me to you, I think I would appreciate those moments differently. Even the ones that seemed insignificant, even the ones I didn't particularly enjoy. Because they were all a part of a life that would eventually introduce me to you. And you, my dearest, are someone I am so incredibly glad I got to meet. Out of everything that could have happened, I'm grateful for the way our stories crossed. I'm grateful for our similarities, our differences, our conversations and every discovery that has made me adore you more. I don't just adore having you in my life; I adore the person you are, the person you were before I knew you and every part of the journey that made you you.\n\nPerhaps that's what makes Uss so precious to me. It isn't just about the day we met or the conversations that followed. It's about two entire lives that existed independently and somehow found their way to each other.\n\nAnd I wouldn't trade that for anything."}],
+          songs: DEFAULT_PLAYLIST.map((s) => ({ ...s })),
+          memories: DEFAULT_MEMORIES.map((m) => ({ ...m })),
+          scrapbook: [],
+          hundredLines: ["Being your doobydoo is one of my favourite things.", "I am so fond of how everyone knows how much we mean to each other.", "I enjoy being someone you get to be so affectionate with.", "I feel incredibly fortunate to have you as my person.", "I could never get tired of hearing all the sweet names you have for me.", "I am so fond of the way you call me yours.", "There is something so special about the way we express our feelings for each other.", "I like knowing that the affection between us is something we both get to experience.", "I am so happy thinking about the moment I started calling you my butterfly.", "I am particularly fond of being your amore.", "Your happiness is one of my favourite things.", "Your heart deserves all the kindness in this world.", "I am fascinated by the way your mind works.", "Your personality could keep me entertained forever.", "I enjoy every random thought you decide to share with me.", "I could listen to you talk about absolutely anything.", "I am fond of your imagination and all the things that come with it.", "I appreciate the way you express even the smallest feelings.", "Your words have a special place in my heart.", "I am so fond of your affectionate nature.", "I enjoy every conversation that sounds unmistakably like you.", "Your existence is something I feel incredibly fortunate to witness.", "I want to know every version of you.", "I want to hear every story you have yet to tell me.", "There are so many things about you I still want to discover.", "I hope I get to know you through every stage of your life.", "I am fascinated by all the things that make you happy.", "Your interests, your thoughts, your dreams and your favourite things are all worth knowing.", "I find so much happiness in knowing that you exist.", "You are such a precious part of my world.", "I hope you never allow someone else's words to change the way you see yourself.", "Please don't listen to anyone who makes you feel anything less than wonderful.", "I wish you could see yourself through my eyes.", "You have such a beautiful heart, and I hope you never forget that.", "I hope the world treats you with the same kindness you give to others.", "Please have some mercy on my heart; it has become so incredibly attached to you.", "You have no idea how precious you are to this very sentimental heart of mine.", "I hope you are always gentle with yourself.", "You deserve to be appreciated without having to ask for it.", "I wish I could remind you of your worth every single day.", "My heart has developed an entire vocabulary dedicated to you.", "I could write endlessly about the person you are.", "You are one of my favourite things to talk about.", "I am always finding another reason to mention you.", "There is so much happiness in being able to call you my person.", "I am grateful that our paths crossed in this lifetime.", "I wouldn't trade the privilege of knowing you for anything.", "I find comfort in knowing that somewhere in this enormous world, there is you.", "I hope we get to create countless more memories together.", "I want to know every thought you haven't had the chance to tell me yet.", "Your happiness deserves celebrations bigger than you could imagine.", "I hope you never run out of reasons to laugh.", "I am so fond of you.", "Your random messages can make an entire day better.", "I enjoy the way you make even the simplest conversations special.", "My heart is so captivated by you.", "Your heart is one of my favourite things to write about.", "I am so happy about the world we have made for ourselves.", "I like that we have so many memories and words that only we understand.", "I hope we never run out of silly things to say to each other.", "I am particularly fond of how much affection we have for one another.", "I feel lucky that I get to experience this kind of connection with you.", "I enjoy being able to make you feel as special as you make me feel.", "I hope you always know how much you are appreciated.", "I want to be someone who reminds you of how wonderful you are.", "You deserve all the beautiful words that have ever existed.", "I could spend hours telling you everything I find wonderful about you.", "I am so fond of the way you make room for me in your world.", "I like knowing that I have a special place in your heart.", "I hope you know that you have an equally special place in mine.", "You are my favourite person to be sentimental about.", "I am so happy that I get to be your doobydoo.", "I enjoy every opportunity to be affectionate with you.", "I hope everyone knows that I have the most precious butterfly.", "You make being someone's person seem like such a beautiful thing.", "I want to keep making memories that we can look back on years from now.", "I hope I get to celebrate every version of you.", "I am endlessly curious about your thoughts and the way you see things.", "Your heart deserves to receive every bit of kindness it gives.", "I hope you never feel the need to make yourself smaller for anyone.", "I am proud of the person you are and the person you continue to become.", "I wish every good thing in this world would find its way to you.", "You deserve to be reminded that your existence matters.", "I want you to have the happiest life imaginable.", "I hope you never question how precious you are to me.", "If I could give you one thing, it would be the ability to see yourself as beautifully as I see you.", "I am so grateful that I get to know you beyond what the world gets to see.", "There are countless things I could say about you, and somehow, I always have more.", "I hope you never run out of affection to give or receive.", "I want to keep finding new ways to make you feel appreciated.", "You are someone I would write about in every lifetime.", "I am so attracted to you, in every way a person can be drawn to another.", "I could never consider having you in my life an ordinary occurrence.", "I hope you always remember that you are someone's favourite person, someone's butterfly and someone's entire heart.", "I want to keep discovering new reasons to be grateful that our lives crossed.", "Even a hundred lines cannot contain everything I have to say about you.", "I have an eternity of things to tell you, and somehow, I will still never have enough words.", "There is no end to the number of beautiful things I could find in you.", "If I had to put everything my heart feels for you into a thousand words, I'd still find myself searching for more ways to tell you how much you mean to me.", "I love you."],
+          finalLetter: "You know I am bad at words. I do believe I say these things to you on normal days, and perhaps this is the same thing all over again, but you are special to my heart. So, so special. You are someone I find myself running to after a bad day, the one I wish for when I want to spend time away from everything else. I know you believe that I will find someone else I would want to be close to because I am younger and there are many other things that make us different, but I don't want any of these things to come between us. Not our age, not the differences between us, and not the possibilities you worry about. I don't know how to make you understand just how much you mean to me, but I hope you never doubt that you have a very special place in my heart. I love you, so, so much. I love you.",
+        };
+      }
+
+      const state = createDefaultState();
+      const localImages = new Map();
+      const scrapbookUrls = new Map();
+      let currentPage = 0;
+      let scrollMode = false;
+      let envelopeOpen = false;
+      let sealVisible = true;
+
+      function butterflySvg(wingA, wingB, stroke, sizeClass) {
+        return `<svg class="${sizeClass || 'w-10 h-8'}" viewBox="0 0 80 64" fill="none">
+          <path d="M40 16 C28 3, 7 8, 10 27 C12 37, 25 38, 40 35" fill="${wingA}" fill-opacity="0.86" stroke="${stroke}" stroke-width="1.5" />
+          <path d="M40 16 C52 3, 73 8, 70 27 C68 37, 55 38, 40 35" fill="${wingB}" fill-opacity="0.86" stroke="${stroke}" stroke-width="1.5" />
+          <path d="M40 35 C25 37, 16 48, 22 57 C27 62, 36 55, 40 44" fill="${wingB}" fill-opacity="0.82" stroke="${stroke}" stroke-width="1.4" />
+          <path d="M40 35 C55 37, 64 48, 58 57 C53 62, 44 55, 40 44" fill="${wingA}" fill-opacity="0.82" stroke="${stroke}" stroke-width="1.4" />
+          <circle cx="24" cy="24" r="2.6" fill="#FFF7EC" fill-opacity="0.7" />
+          <circle cx="56" cy="24" r="2.6" fill="#FFF7EC" fill-opacity="0.7" />
+          <path d="M40 13 L40 55" stroke="#2A192D" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M40 14 C36 7, 31 5, 28 6" stroke="#2A192D" stroke-width="1.3" stroke-linecap="round" />
+          <path d="M40 14 C44 7, 49 5, 52 6" stroke="#2A192D" stroke-width="1.3" stroke-linecap="round" />
+        </svg>`;
+      }
+
+      function renderStationaryButterflies() {
+        const specs = [
+          { wingA: '#F0A868', wingB: '#C86D67', stroke: '#8E3743', style: 'top: 4%; left: 2%; transform: rotate(-18deg);', cls: 'w-11 h-9' },
+          { wingA: '#C7A6E8', wingB: '#E07A8A', stroke: '#5B2E46', style: 'top: 7%; right: 3%; transform: rotate(22deg);', cls: 'w-12 h-10' },
+          { wingA: '#78C2B8', wingB: '#E8B85B', stroke: '#2A192D', style: 'top: 28%; left: 1.5%; transform: rotate(-10deg);', cls: 'w-9 h-8' },
+          { wingA: '#E4B055', wingB: '#F0A868', stroke: '#8B4A2B', style: 'top: 34%; right: 1.5%; transform: rotate(15deg);', cls: 'w-10 h-8' },
+          { wingA: '#E07A8A', wingB: '#F7C97E', stroke: '#7A2E3B', style: 'bottom: 16%; left: 2.5%; transform: rotate(-24deg);', cls: 'w-11 h-9' },
+          { wingA: '#8AB8A8', wingB: '#C7A6E8', stroke: '#3A4F48', style: 'bottom: 18%; right: 2.5%; transform: rotate(19deg);', cls: 'w-11 h-9' },
+          { wingA: '#F0A868', wingB: '#E4B055', stroke: '#8E3743', style: 'top: 56%; left: 1%; transform: rotate(8deg);', cls: 'w-8 h-7' },
+          { wingA: '#C7A6E8', wingB: '#78C2B8', stroke: '#4A3458', style: 'top: 62%; right: 1%; transform: rotate(-12deg);', cls: 'w-9 h-7' },
+        ];
+        const vp = document.getElementById('viewport-butterflies');
+        if (vp) vp.innerHTML = specs.map((s) => `<div class="butterfly-pin" style="${s.style}">${butterflySvg(s.wingA, s.wingB, s.stroke, s.cls)}</div>`).join('');
+        const coverLayer = document.getElementById('cover-butterflies');
+        if (coverLayer) {
+          const coverSpecs = [
+            { wingA: '#F0A868', wingB: '#C86D67', stroke: '#8E3743', style: 'top: 8%; left: 8%; transform: rotate(-20deg);', cls: 'w-12 h-10' },
+            { wingA: '#78C2B8', wingB: '#E8B85B', stroke: '#2A192D', style: 'top: 12%; right: 10%; transform: rotate(24deg);', cls: 'w-11 h-9' },
+            { wingA: '#C7A6E8', wingB: '#E07A8A', stroke: '#5B2E46', style: 'bottom: 14%; left: 11%; transform: rotate(-14deg);', cls: 'w-12 h-10' },
+            { wingA: '#E4B055', wingB: '#F28E7B', stroke: '#7A2E3B', style: 'bottom: 16%; right: 9%; transform: rotate(18deg);', cls: 'w-11 h-9' },
+            { wingA: '#8AB8A8', wingB: '#F0A868', stroke: '#3A4F48', style: 'top: 48%; left: 5%; transform: rotate(12deg);', cls: 'w-9 h-8' },
+            { wingA: '#E07A8A', wingB: '#C7A6E8', stroke: '#5B2E46', style: 'top: 52%; right: 6%; transform: rotate(-16deg);', cls: 'w-9 h-8' },
+          ];
+          coverLayer.innerHTML = coverSpecs.map((s) => `<div class="butterfly-pin" style="${s.style}">${butterflySvg(s.wingA, s.wingB, s.stroke, s.cls)}</div>`).join('');
+        }
+        const pageCorners = [
+          { wingA: '#F0A868', wingB: '#C86D67', stroke: '#8E3743', style: 'position:absolute;top:14px;right:16px;transform:rotate(22deg);', cls: 'w-9 h-7' },
+          { wingA: '#78C2B8', wingB: '#E8B85B', stroke: '#2A192D', style: 'position:absolute;bottom:14px;left:16px;transform:rotate(-20deg);', cls: 'w-8 h-7' },
+          { wingA: '#C7A6E8', wingB: '#E07A8A', stroke: '#5B2E46', style: 'position:absolute;bottom:16px;right:18px;transform:rotate(14deg);', cls: 'w-9 h-7' },
+        ];
+        document.querySelectorAll('.page-butterflies').forEach((container) => {
+          container.innerHTML = pageCorners.map((s) => `<div class="butterfly-pin" style="${s.style}">${butterflySvg(s.wingA, s.wingB, s.stroke, s.cls)}</div>`).join('');
+        });
+      }
+
+      function renderReflections() {
+        const list = document.getElementById('reflections-list');
+        if (!list) return;
+        list.innerHTML = '';
+        state.reflections.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'garden-card rounded-xl px-4 py-3 flex items-start justify-between gap-3';
+          const left = document.createElement('div');
+          left.className = 'space-y-0.5';
+          const txt = document.createElement('p');
+          txt.className = 'font-serif-title text-xl text-[#2A192D]';
+          txt.textContent = item.text;
+          left.appendChild(txt);
+          if (item.date) {
+            const dt = document.createElement('span');
+            dt.className = 'block text-xs text-[#6A4E5A]';
+            dt.textContent = item.date;
+            left.appendChild(dt);
+          }
+          row.appendChild(left);
+          list.appendChild(row);
+        });
+      }
+
+      function renderChapterEntries(containerId, arrKey) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        state[arrKey].forEach((entry, idx) => {
+          const card = document.createElement('article');
+          card.className = 'garden-card rounded-2xl p-5 space-y-2';
+          const head = document.createElement('div');
+          head.className = 'flex items-center justify-between gap-2';
+          const title = document.createElement('h4');
+          title.className = 'font-serif-title text-2xl text-[#2A192D]';
+          title.textContent = entry.title || `Entry ${idx + 1}`;
+          head.appendChild(title);
+          if (entry.date) {
+            const dt = document.createElement('span');
+            dt.className = 'text-xs text-[#6A4E5A]';
+            dt.textContent = entry.date;
+            head.appendChild(dt);
+          }
+          const body = document.createElement('p');
+          body.className = 'text-sm sm:text-base text-[#2A192D] whitespace-pre-wrap leading-relaxed';
+          body.textContent = entry.body;
+          card.appendChild(head);
+          card.appendChild(body);
+          container.appendChild(card);
+        });
+      }
+
+      function renderSongs() {
+        const grid = document.getElementById('songs-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        state.songs.forEach((song, idx) => {
+          const card = document.createElement('div');
+          card.className = 'garden-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3';
+          const left = document.createElement('div');
+          left.className = 'min-w-0';
+          const t = document.createElement('div');
+          t.className = 'font-serif-title text-lg text-[#2A192D]';
+          t.textContent = song.title;
+          const a = document.createElement('div');
+          a.className = 'text-xs text-[#6A4E5A]';
+          a.textContent = song.artist;
+          left.appendChild(t);
+          left.appendChild(a);
+          const num = document.createElement('span');
+          num.className = 'font-serif-title text-lg text-[#9F4B54] tabular-nums shrink-0';
+          num.textContent = song.num || String(idx + 1);
+          card.appendChild(left);
+          card.appendChild(num);
+          grid.appendChild(card);
+        });
+      }
+
+      function attachMemoryPreview(id, file) {
+        const img = document.getElementById(`img-${id}`);
+        const ph = document.getElementById(`ph-${id}`);
+        const lbl = document.getElementById(`lbl-${id}`);
+        if (!img || !ph || !file) return;
+        if (localImages.has(id)) URL.revokeObjectURL(localImages.get(id));
+        const url = URL.createObjectURL(file);
+        localImages.set(id, url);
+        img.src = url;
+        img.alt = file.name;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+        if (lbl) lbl.textContent = `Loaded: ${file.name}`;
+      }
+
+      function renderMemories() {
+        const grid = document.getElementById('memories-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        state.memories.forEach((m) => {
+          const card = document.createElement('article');
+          card.className = 'garden-card rounded-2xl p-5 space-y-4';
+          const top = document.createElement('div');
+          top.className = 'flex flex-wrap items-center justify-between gap-2';
+          const h = document.createElement('h4');
+          h.className = 'font-serif-title text-2xl text-[#2A192D]';
+          h.textContent = m.title;
+          const lbl = document.createElement('span');
+          lbl.id = `lbl-${m.id}`;
+          lbl.className = 'text-xs text-[#9F4B54]';
+          lbl.textContent = m.file;
+          top.appendChild(h);
+          top.appendChild(lbl);
+
+          const zone = document.createElement('div');
+          zone.className = 'rounded-xl border border-[#B65E60]/30 bg-white/70 p-4 text-center';
+          const img = document.createElement('img');
+          img.id = `img-${m.id}`;
+          img.src = localImages.get(m.id) || m.file;
+          img.alt = m.title;
+          img.className = 'max-h-[32rem] w-auto max-w-full mx-auto rounded-xl object-contain';
+          const ph = document.createElement('div');
+          ph.id = `ph-${m.id}`;
+          ph.className = 'hidden py-5 text-xs text-[#6A4E5A]';
+          ph.textContent = `Image file ${m.file} not found next to index.html.`;
+          img.onerror = () => { img.classList.add('hidden'); ph.classList.remove('hidden'); };
+          zone.appendChild(img);
+          zone.appendChild(ph);
+
+          const note = document.createElement('blockquote');
+          note.className = 'border-l-2 border-[#B65E60] pl-4 font-serif-title text-xl text-[#2A192D] leading-relaxed';
+          note.textContent = m.note;
+
+          const pickWrap = document.createElement('div');
+          pickWrap.className = 'flex justify-end';
+          const pickLbl = document.createElement('label');
+          pickLbl.className = 'btn-sunset rounded-full px-3.5 py-1.5 text-xs cursor-pointer';
+          pickLbl.textContent = 'Upload Image';
+          const pickInp = document.createElement('input');
+          pickInp.type = 'file';
+          pickInp.accept = 'image/*';
+          pickInp.className = 'hidden';
+          pickInp.addEventListener('change', () => {
+            const f = pickInp.files && pickInp.files[0];
+            if (f) attachMemoryPreview(m.id, f);
+          });
+          pickLbl.appendChild(pickInp);
+          pickWrap.appendChild(pickLbl);
+
+          card.appendChild(top);
+          card.appendChild(zone);
+          card.appendChild(note);
+          card.appendChild(pickWrap);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderScrapbook() {
+        const grid = document.getElementById('scrapbook-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        if (!state.scrapbook.length) {
+          const empty = document.createElement('div');
+          empty.className = 'sm:col-span-2 garden-card rounded-2xl p-6 text-sm text-[#6A4E5A] italic text-center';
+          empty.textContent = 'No photos in Chapter 5 yet. Upload a picture with a caption above.';
+          grid.appendChild(empty);
+          return;
+        }
+        state.scrapbook.forEach((frame, idx) => {
+          const card = document.createElement('article');
+          card.className = 'garden-card rounded-2xl p-4 space-y-3 flex flex-col justify-between';
+          const url = scrapbookUrls.get(frame.id);
+          if (url) {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = frame.caption || frame.name || 'Scrapbook photo';
+            img.className = 'w-full h-60 object-cover rounded-xl border border-[#B65E60]/25';
+            card.appendChild(img);
+          }
+          const cap = document.createElement('p');
+          cap.className = 'font-serif-title text-xl text-[#2A192D] leading-snug';
+          cap.textContent = frame.caption;
+          card.appendChild(cap);
+          const foot = document.createElement('div');
+          foot.className = 'flex items-center justify-between text-xs text-[#6A4E5A]';
+          const dt = document.createElement('span');
+          dt.textContent = frame.date || '';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'text-[#8E2F3B] cursor-pointer';
+          del.textContent = 'Remove';
+          del.addEventListener('click', () => {
+            if (scrapbookUrls.has(frame.id)) { URL.revokeObjectURL(scrapbookUrls.get(frame.id)); scrapbookUrls.delete(frame.id); }
+            state.scrapbook.splice(idx, 1);
+            renderScrapbook();
+          });
+          foot.appendChild(dt);
+          foot.appendChild(del);
+          card.appendChild(foot);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderHundredLines() {
+        const grid = document.getElementById('hundred-lines-grid');
+        const searchEl = document.getElementById('lines-search');
+        if (!grid) return;
+        const q = (searchEl && searchEl.value || '').trim().toLowerCase();
+        grid.innerHTML = '';
+        let shown = 0;
+        for (let i = 0; i < 100; i++) {
+          const numStr = String(i + 1).padStart(3, '0');
+          const val = state.hundredLines[i] || '';
+          if (q && !numStr.includes(q) && !val.toLowerCase().includes(q)) continue;
+          shown++;
+          const row = document.createElement('div');
+          row.className = 'garden-card rounded-xl px-3.5 py-2.5 flex items-start gap-3';
+          const badge = document.createElement('span');
+          badge.className = 'font-serif-title text-lg text-[#9F4B54] tabular-nums w-9 shrink-0';
+          badge.textContent = numStr;
+          const txt = document.createElement('p');
+          txt.className = 'text-sm text-[#2A192D] leading-snug';
+          txt.textContent = val;
+          row.appendChild(badge);
+          row.appendChild(txt);
+          grid.appendChild(row);
+        }
+        if (!shown) {
+          const empty = document.createElement('p');
+          empty.className = 'sm:col-span-2 text-xs text-[#6A4E5A] italic text-center py-4';
+          empty.textContent = 'No matching lines found.';
+          grid.appendChild(empty);
+        }
+      }
+
+      function setupClock() {
+        const target = new Date(2027, 0, 5, 0, 0, 0).getTime();
+        const dEl = document.getElementById('days-val');
+        const hEl = document.getElementById('hours-val');
+        const mEl = document.getElementById('minutes-val');
+        const sEl = document.getElementById('seconds-val');
+        function tick() {
+          const diff = Math.max(0, target - Date.now());
+          const sec = Math.floor(diff / 1000);
+          if (dEl) dEl.textContent = String(Math.floor(sec / 86400));
+          if (hEl) hEl.textContent = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
+          if (mEl) mEl.textContent = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+          if (sEl) sEl.textContent = String(sec % 60).padStart(2, '0');
+        }
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      function updatePages(dir) {
+        const pages = Array.from(document.querySelectorAll('.story-page'));
+        const pills = Array.from(document.querySelectorAll('.nav-pill'));
+        const total = pages.length;
+        pages.forEach((p, i) => {
+          p.classList.remove('turn-next', 'turn-prev');
+          if (scrollMode) { p.classList.remove('hidden'); }
+          else if (i === currentPage) {
+            p.classList.remove('hidden');
+            p.classList.add(dir === 'prev' ? 'turn-prev' : 'turn-next');
+            requestAnimationFrame(() => requestAnimationFrame(() => p.classList.remove('turn-next', 'turn-prev')));
+          } else { p.classList.add('hidden'); }
+        });
+        pills.forEach((pill, i) => pill.classList.toggle('is-active', i === currentPage));
+        const counter = document.getElementById('page-counter');
+        const bottom = document.getElementById('bottom-counter');
+        if (counter) counter.textContent = `Page ${currentPage + 1} of ${total}`;
+        if (bottom) bottom.textContent = `${currentPage + 1} / ${total}`;
+        const prev = document.getElementById('prev-page-btn');
+        const next = document.getElementById('next-page-btn');
+        if (prev) prev.disabled = currentPage === 0;
+        if (next) next.disabled = currentPage === total - 1;
+      }
+
+      function goTo(idx, dir) {
+        const total = document.querySelectorAll('.story-page').length;
+        currentPage = Math.max(0, Math.min(total - 1, idx));
+        updatePages(dir || 'next');
+        if (scrollMode) {
+          const el = document.querySelector(`.story-page[data-page-index="${currentPage}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function setEnvelope(open) {
+        envelopeOpen = open;
+        const scene = document.getElementById('envelope-scene');
+        const flap = document.getElementById('envelope-top-flap');
+        const sealBtn = document.getElementById('wax-seal-btn');
+        const btn = document.getElementById('toggle-envelope-btn');
+        const status = document.getElementById('envelope-status');
+        if (scene) scene.classList.toggle('is-open', open);
+        if (flap) flap.setAttribute('aria-expanded', String(open));
+        if (sealBtn) sealBtn.classList.toggle('hidden', open || !sealVisible);
+        if (btn) btn.textContent = open ? 'Close Envelope' : 'Open Envelope';
+        if (status) status.textContent = open ? 'The seal is broken and the full letter is out in view.' : 'Tap the LOVE heart seal or flap to break the seal and slide out the letter.';
+        if (open) {
+          const drawer = document.querySelector('.letter-card-drawer');
+          if (drawer) setTimeout(() => drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 220);
+        }
+      }
+
+      function updateSealVisibility() {
+        const sealBtn = document.getElementById('wax-seal-btn');
+        const toggleSealBtn = document.getElementById('toggle-seal-btn');
+        if (sealBtn) sealBtn.classList.toggle('hidden', envelopeOpen || !sealVisible);
+        if (toggleSealBtn) toggleSealBtn.textContent = sealVisible ? 'Seal: Kept' : 'Seal: Hidden';
+      }
+
+      function setupNavigation() {
+        const cover = document.getElementById('cover-overlay');
+        const openBtn = document.getElementById('open-book-btn');
+        const closeBtn = document.getElementById('close-cover-btn');
+        const prevBtn = document.getElementById('prev-page-btn');
+        const nextBtn = document.getElementById('next-page-btn');
+        const scrollBtn = document.getElementById('scroll-toggle-btn');
+        const flap = document.getElementById('envelope-top-flap');
+        const sealBtn = document.getElementById('wax-seal-btn');
+        const toggleBtn = document.getElementById('toggle-envelope-btn');
+        const toggleSealBtn = document.getElementById('toggle-seal-btn');
+        const searchEl = document.getElementById('lines-search');
+
+        if (openBtn && cover) openBtn.addEventListener('click', () => { cover.classList.add('is-open'); currentPage = 0; updatePages('next'); });
+        if (closeBtn && cover) closeBtn.addEventListener('click', () => cover.classList.remove('is-open'));
+        if (prevBtn) prevBtn.addEventListener('click', () => goTo(currentPage - 1, 'prev'));
+        if (nextBtn) nextBtn.addEventListener('click', () => goTo(currentPage + 1, 'next'));
+        document.querySelectorAll('.nav-pill').forEach((pill) => {
+          pill.addEventListener('click', () => { const target = Number(pill.getAttribute('data-page') || '0'); goTo(target, target >= currentPage ? 'next' : 'prev'); });
+        });
+        if (scrollBtn) scrollBtn.addEventListener('click', () => { scrollMode = !scrollMode; scrollBtn.textContent = scrollMode ? 'Scroll Mode: On' : 'Scroll Mode: Off'; updatePages('next'); });
+        if (flap) {
+          flap.addEventListener('click', () => setEnvelope(!envelopeOpen));
+          flap.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setEnvelope(!envelopeOpen); } });
+        }
+        if (sealBtn) sealBtn.addEventListener('click', () => setEnvelope(!envelopeOpen));
+        if (toggleBtn) toggleBtn.addEventListener('click', () => setEnvelope(!envelopeOpen));
+        if (toggleSealBtn) toggleSealBtn.addEventListener('click', () => { sealVisible = !sealVisible; updateSealVisibility(); });
+        if (searchEl) searchEl.addEventListener('input', renderHundredLines);
+
+        const bulkInput = document.getElementById('bulk-files');
+        if (bulkInput) {
+          bulkInput.addEventListener('change', () => {
+            const files = Array.from(bulkInput.files || []);
+            if (!files.length) return;
+            const unmatched = [];
+            files.forEach((f) => {
+              const hit = state.memories.find((m) => m.file.toLowerCase() === f.name.toLowerCase() && !localImages.has(m.id));
+              if (hit) attachMemoryPreview(hit.id, f);
+              else unmatched.push(f);
+            });
+            for (const m of state.memories) {
+              if (!localImages.has(m.id) && unmatched.length) attachMemoryPreview(m.id, unmatched.shift());
+            }
+            bulkInput.value = '';
+          });
+        }
+
+        const scrapForm = document.getElementById('scrapbook-form');
+        if (scrapForm) {
+          scrapForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fileEl = document.getElementById('scrapbook-photo-input');
+            const dateEl = document.getElementById('scrapbook-date');
+            const capEl = document.getElementById('scrapbook-caption');
+            const file = fileEl && fileEl.files && fileEl.files[0];
+            if (!file || !capEl || !capEl.value.trim()) return;
+            const id = `sb_${Date.now()}`;
+            scrapbookUrls.set(id, URL.createObjectURL(file));
+            state.scrapbook.push({ id, caption: capEl.value.trim(), date: (dateEl && dateEl.value.trim()) || '', name: file.name });
+            renderScrapbook();
+            fileEl.value = '';
+            if (dateEl) dateEl.value = '';
+            capEl.value = '';
+          });
+        }
+
+        const letterEl = document.getElementById('final-letter-notes');
+        if (letterEl) letterEl.textContent = state.finalLetter || '';
+      }
+
+      renderStationaryButterflies();
+      renderReflections();
+      renderChapterEntries('ch1-entries', 'ch1');
+      renderChapterEntries('ch2-entries', 'ch2');
+      renderSongs();
+      renderMemories();
+      renderScrapbook();
+      renderHundredLines();
+      setupClock();
+      setupNavigation();
+      updateSealVisibility();
+      updatePages('next');
+    })();
+  </script>
+</body>
+</html>
